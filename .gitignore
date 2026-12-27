@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+backend/dist/
+frontend/dist/
+.vercel/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+backend/prisma/*.db
+backend/prisma/*.db-journal
+
+# Logs & coverage
+coverage/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
