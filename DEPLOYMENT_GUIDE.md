@@ -8,7 +8,7 @@ This guide documents how to deploy **MIRRO** without Docker using **Render** (Ba
 
 ### Backend (`backend/`)
 - **Root Directory**: `backend`
-- **Build Command**: `npm install && npx prisma generate && npm run build`
+- **Build Command**: `npm install --include=dev && npx prisma generate && npm run build`
   - `npm run build` executes `tsc`, compiling `src/` into `dist/`.
 - **Start Command**: `npm start`
   - Executes `node dist/index.js` (`backend/package.json`).
@@ -72,7 +72,7 @@ DATABASE_URL="postgresql://<user>:<password>@<host>:5432/<db>?sslmode=require" n
 npx prisma generate
 ```
 
-*(You can also include `npx prisma migrate deploy` in Render's Build Command: `npm install && npx prisma generate && npx prisma migrate deploy && npm run build`.)*
+*(You can also include `npx prisma migrate deploy` in Render's Build Command: `npm install --include=dev && npx prisma generate && npx prisma migrate deploy && npm run build`.)*
 
 ---
 
@@ -83,7 +83,7 @@ npx prisma generate
    - **Name**: `mirro-backend`
    - **Runtime**: `Node`
    - **Root Directory**: `backend`
-   - **Build Command**: `npm install && npx prisma generate && npm run build`
+   - **Build Command**: `npm install --include=dev && npx prisma generate && npm run build`
    - **Start Command**: `npm start`
    - **Health Check Path**: `/api/health`
    - **Instance Count**: `1` (required for in-memory Yjs rooms & workers)

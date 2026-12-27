@@ -215,5 +215,5 @@ export function getAIProvider(): AIProvider {
     return new OpenAIProvider(env.aiApiKey, env.aiModel || 'gpt-4o-mini');
   }
 
-  return new GeminiAIProvider(env.aiApiKey, env.aiModel || 'gemini-2.5-flash');
+  return new GeminiAIProvider(env.aiApiKey, env.aiModel || 'gemini-3.5-flash-lite');
 }

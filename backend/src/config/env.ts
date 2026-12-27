@@ -48,7 +48,7 @@ export const env = {
   compactionIntervalMs: Number(process.env.COMPACTION_INTERVAL_MS || 600000),
   aiProvider: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
   aiApiKey: process.env.AI_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || '',
-  aiModel: process.env.AI_MODEL || 'gemini-2.5-flash',
+  aiModel: process.env.AI_MODEL || 'gemini-3.5-flash-lite',
   aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS || 30000),
   aiMaxConcurrentJobs: Number(process.env.AI_MAX_CONCURRENT_JOBS || 3),
 };
