@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api, getStoredAccessToken } from '../lib/api';
+import { resolveWsOrigin } from '../lib/urlConfig';
 import type { AIJob } from '../types/ai';
 import type { CommentItem, NotificationItem } from '../types/comments';
 
@@ -54,9 +55,10 @@ export const useRealtimeEventsStore = create<RealtimeEventsState>((set, get) => 
     const token = getStoredAccessToken();
     if (!token) return;
 
-    const envWsBase = (import.meta.env.VITE_WS_BASE_URL as string | undefined)?.replace(/\/$/, '');
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsOrigin = envWsBase || `${protocol}//${window.location.host}`;
+    const wsOrigin = resolveWsOrigin(
+      import.meta.env.VITE_WS_BASE_URL as string | undefined,
+      window.location
+    );
     const ws = new WebSocket(`${wsOrigin}/ws/events?token=${encodeURIComponent(token)}`);
 
     ws.onopen = () => {

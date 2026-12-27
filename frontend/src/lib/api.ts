@@ -13,8 +13,10 @@ import type {
   NotificationItem,
 } from '../types/comments';
 
+import { resolveApiBase } from './urlConfig';
+
 const ACCESS_TOKEN_KEY = 'mirro_access_token';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_BASE_URL as string | undefined);
 
 export class ApiError extends Error {
   status: number;

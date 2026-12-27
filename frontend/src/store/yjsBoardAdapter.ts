@@ -2,6 +2,7 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import { WebsocketProvider } from 'y-websocket';
 import * as Y from 'yjs';
 import { getStoredAccessToken } from '../lib/api';
+import { resolveWsOrigin } from '../lib/urlConfig';
 import type { Role, User } from '../types';
 import type { BoardObject, BoardObjectStyle } from '../types/board';
 import type { BoardPersistenceAdapter } from './boardAdapter';
@@ -91,9 +92,10 @@ export class YjsBoardPersistenceAdapter implements BoardPersistenceAdapter {
     this.indexeddb = new IndexeddbPersistence(`mirro-board-${boardId}`, this.ydoc);
 
     // WebSocket provider
-    const envWsBase = (import.meta.env.VITE_WS_BASE_URL as string | undefined)?.replace(/\/$/, '');
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsOrigin = envWsBase || `${wsProtocol}//${window.location.host}`;
+    const wsOrigin = resolveWsOrigin(
+      import.meta.env.VITE_WS_BASE_URL as string | undefined,
+      window.location
+    );
     const wsBaseUrl = `${wsOrigin}/ws/boards`;
     const token = getStoredAccessToken() || '';
 
