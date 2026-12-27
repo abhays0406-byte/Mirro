@@ -28,7 +28,13 @@ export function LoginPage() {
       showToast('Welcome back to MIRRO!', 'success');
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to sign in');
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError('Unable to sign in');
+      }
     } finally {
       setIsSubmitting(false);
     }

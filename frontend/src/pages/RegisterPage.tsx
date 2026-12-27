@@ -29,7 +29,13 @@ export function RegisterPage() {
       showToast('Account created! Welcome to MIRRO.', 'success');
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to create account');
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError('Unable to create account');
+      }
     } finally {
       setIsSubmitting(false);
     }

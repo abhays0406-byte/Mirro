@@ -23,9 +23,10 @@ if (
 }
 
 const rawCors = process.env.CORS_ORIGIN || 'http://localhost:5173';
-const corsOrigins = rawCors.includes(',')
-  ? rawCors.split(',').map((s) => s.trim()).filter(Boolean)
-  : rawCors;
+const corsOrigins = rawCors
+  .split(',')
+  .map((s) => s.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 
 export const env = {
   port: Number(process.env.PORT || 4000),

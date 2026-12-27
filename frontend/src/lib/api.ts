@@ -88,11 +88,25 @@ async function request<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+  } catch (err) {
+    console.error('[MIRRO API] Network or CORS error', {
+      path,
+      method: options.method || 'GET',
+      message: err instanceof Error ? err.message : 'Unknown fetch error',
+    });
+    throw new ApiError(
+      'Unable to reach the server. Please check your connection or try again in a moment.',
+      0,
+      'NETWORK_ERROR'
+    );
+  }
 
   if (res.status === 401 && retryOnAuth && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/register') && !path.startsWith('/api/auth/refresh')) {
     const newToken = await refreshAccessToken();
@@ -104,9 +118,20 @@ async function request<T>(
   const json = await res.json().catch(() => null);
 
   if (!res.ok) {
-    const message = json?.error?.message || `Request failed with status ${res.status}`;
+    const detailMsg = Array.isArray(json?.error?.details) ? json.error.details[0]?.message : undefined;
+    const message = detailMsg || json?.error?.message || `Request failed with status ${res.status}`;
     const code = json?.error?.code || 'API_ERROR';
+    console.error('[MIRRO API] Request failed', { path, status: res.status, code, message });
     throw new ApiError(message, res.status, code);
+  }
+
+  if (!json || typeof json !== 'object' || !('data' in json)) {
+    console.error('[MIRRO API] Invalid JSON response', { path, status: res.status });
+    throw new ApiError(
+      'Received an unexpected response from the server. Please verify the API configuration.',
+      res.status,
+      'INVALID_RESPONSE'
+    );
   }
 
   return json.data as T;
