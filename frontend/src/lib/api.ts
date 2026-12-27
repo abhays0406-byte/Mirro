@@ -89,20 +89,25 @@ async function request<T>(
   }
 
   let res: Response;
+  const targetUrl = `${API_BASE}${path}`;
   try {
-    res = await fetch(`${API_BASE}${path}`, {
+    res = await fetch(targetUrl, {
       ...options,
       headers,
       credentials: 'include',
     });
   } catch (err) {
+    const rawMessage = err instanceof Error ? err.message : 'Unknown fetch error';
+    const errorName = err instanceof Error ? err.name : typeof err;
     console.error('[MIRRO API] Network or CORS error', {
       path,
+      targetOrigin: API_BASE || (typeof window !== 'undefined' ? window.location.origin : ''),
       method: options.method || 'GET',
-      message: err instanceof Error ? err.message : 'Unknown fetch error',
+      errorName,
+      message: rawMessage,
     });
     throw new ApiError(
-      'Unable to reach the server. Please check your connection or try again in a moment.',
+      `Unable to reach the server (${rawMessage}). If the backend was sleeping, wait a few seconds and try again.`,
       0,
       'NETWORK_ERROR'
     );

@@ -65,6 +65,10 @@ router.post(
     const { accessToken, refreshToken } = await issueTokens(user.id, user.email);
     setRefreshCookie(res, refreshToken);
 
+    if (env.nodeEnv !== 'test') {
+      console.info(JSON.stringify({ level: 'info', event: 'auth_register_success', userId: user.id }));
+    }
+
     res.status(201).json({
       success: true,
       data: {
