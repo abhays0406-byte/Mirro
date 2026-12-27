@@ -11,7 +11,7 @@ Deploy the complete **MIRRO** application (React + Vite frontend, Node.js + Expr
 | **Frontend** | **Vercel (Hobby)** | ₹0 ($0) | **No** | Native Vite SPA hosting, 100 GB/mo bandwidth, automatic HTTPS, zero overage billing. |
 | **Backend + WebSockets** | **Render (Free Web Service)** | ₹0 ($0) | **No** | Supports Node.js + persistent `wss://` WebSockets (no Docker needed), 750 free hrs/mo, 1 instance (matches MIRRO's in-process Yjs rooms & workers). |
 | **PostgreSQL** | **Neon (Free Tier)** | ₹0 ($0) | **No** | **Never expires** (unlike Render Free Postgres which deletes after 30 days), 1 GB storage, 100 CU-hours/mo, scales to zero after 5 min idle. |
-| **AI Facilitator** | **Google AI Studio (Gemini API Free Tier)** | ₹0 ($0) | **No** | Compatible with MIRRO's `GeminiAIProvider` (`gemini-2.5-flash`), free RPM/TPM/RPD quota. |
+| **AI Facilitator** | **Google AI Studio (Gemini API Free Tier)** | ₹0 ($0) | **No** | Compatible with MIRRO's `GeminiAIProvider` (`gemini-3.5-flash-lite`), free RPM/TPM/RPD quota. |
 
 **Total Monthly Cost**: **₹0 ($0)** — **No credit card required on any service.**
 
@@ -86,7 +86,7 @@ Deploy the complete **MIRRO** application (React + Vite frontend, Node.js + Expr
 | `FRONTEND_URL` | `https://<your-vercel-domain>.vercel.app` |
 | `AI_PROVIDER` | `gemini` |
 | `AI_API_KEY` | Your Google AI Studio API key (leave blank if not using AI yet) |
-| `AI_MODEL` | `gemini-2.5-flash` |
+| `AI_MODEL` | `gemini-3.5-flash-lite` |
 
 ### C. Vercel Frontend Settings
 - **Repository**: `abhays0406-byte/Mirro`
@@ -172,7 +172,7 @@ Expected output: `1 migration found in prisma/migrations`, `Applying migration 2
 ### Step 4: Get Free Gemini API Key (Optional for AI Facilitator)
 - **Open**: https://aistudio.google.com/app/apikey
 - **Click**: **Create API key** → Copy key.
-- **Enter** in Render Environment Variables: `AI_API_KEY` = `<your-key>`, `AI_PROVIDER` = `gemini`, `AI_MODEL` = `gemini-2.5-flash`.
+- **Enter** in Render Environment Variables: `AI_API_KEY` = `<your-key>`, `AI_PROVIDER` = `gemini`, `AI_MODEL` = `gemini-3.5-flash-lite`.
 
 ### Step 5: Deploy Frontend on Vercel
 - **Open**: https://vercel.com/new

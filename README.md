@@ -19,7 +19,7 @@ MIRRO enables distributed teams to brainstorm, diagram, comment, and organize id
 
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS v4, React Router v7, Konva / React Konva, Zustand, `yjs`, `y-websocket`, `y-indexeddb`, Lucide Icons
 - **Backend**: Node.js 20+, Express, TypeScript, Prisma ORM, `ws`, `yjs`, `y-protocols`, `lib0`, Zod, bcryptjs, JWT, Helmet, Express Rate Limit
-- **Database**: SQLite (zero-config local dev) / PostgreSQL 16 (production Docker Compose)
+- **Database**: SQLite (zero-config local dev) / PostgreSQL 16 (Neon PostgreSQL in production & Docker Compose)
 - **Testing**: Vitest, Supertest, `ws`
 
 ## Architecture Overview
@@ -86,7 +86,7 @@ Edit `backend/.env` (never commit real secrets). Key variables:
 - `DATABASE_URL="file:./dev.db"` (or PostgreSQL URL)
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (must be >= 32 chars in production)
 - `CORS_ORIGIN="http://localhost:5173"`, `FRONTEND_URL="http://localhost:5173"`
-- `AI_PROVIDER="gemini"` (`gemini` or `openai`), `AI_API_KEY=""`, `AI_MODEL="gemini-2.5-flash"`
+- `AI_PROVIDER="gemini"` (`gemini` or `openai`), `AI_API_KEY=""`, `AI_MODEL="gemini-3.5-flash-lite"`
 
 ## Database Setup & Migrations
 
@@ -121,14 +121,17 @@ npm run build
 ## AI Provider Configuration
 
 Set `AI_PROVIDER`, `AI_API_KEY`, and `AI_MODEL` in `backend/.env`.
-- **Gemini**: `AI_PROVIDER="gemini"`, `AI_MODEL="gemini-2.5-flash"`
+- **Gemini**: `AI_PROVIDER="gemini"`, `AI_MODEL="gemini-3.5-flash-lite"`
 - **OpenAI**: `AI_PROVIDER="openai"`, `AI_MODEL="gpt-4o-mini"`
 
 If `AI_API_KEY` is omitted, the rest of MIRRO runs normally and AI requests return a clear `AI_NOT_CONFIGURED` error without faking results.
 
 ## Deployment Instructions
 
-- **Render + PostgreSQL + Vercel (No Docker)**: See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for exact Render, PostgreSQL, and Vercel settings.
+- **Production Deployment (Render + Neon PostgreSQL + Vercel, ₹0 Free Tier)**:
+  - Live Frontend: `https://mirro-pied.vercel.app`
+  - Live Backend: `https://mirro-backend.onrender.com`
+  - See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) and [ZERO_BUDGET_DEPLOYMENT_GUIDE.md](./ZERO_BUDGET_DEPLOYMENT_GUIDE.md) for exact settings and migration commands.
 - **Docker Compose**:
   ```bash
   cp .env.production.example .env
@@ -138,10 +141,19 @@ If `AI_API_KEY` is omitted, the rest of MIRRO runs normally and AI requests retu
 
 Health check endpoint: `GET /api/health` (verifies API + database connectivity).
 
+## Demo & Evaluation Instructions
+
+- **Interactive Demo**: Open `https://mirro-pied.vercel.app`, register an account on `/register`, create a workspace and board, and open the board in a second browser window (or invite another account) to test live Yjs cursors, comments, version history, and AI Facilitation. *(No hardcoded demo user credentials are shipped.)*
+- **Automated Evaluation API**: `POST /api/eval/session` creates an isolated board and four role-scoped tokens (`owner_token`, `editor_token`, `commenter_token`, `viewer_token`) for testing `GET/POST/PATCH /api/boards/:boardId/objects`.
+
 ## Known Limitations
 
 - **Single-Instance Real-Time Coordination**: `BoardRoomManager`, `RealtimeEventsHub`, `BackgroundPersistenceWorker`, and `AIJobManager` run in-process. Horizontal scaling across multiple Node.js instances requires adding a shared Redis pub/sub backplane for Yjs/event relay and distributed job locking.
-- **Live External AI Testing**: Automated tests use deterministic mocked AI providers; live Gemini/OpenAI responses require supplying a valid `AI_API_KEY`.
+- **Free-Tier Hosting Limits (Render + Neon + Vercel + Gemini)**:
+  - **Render Free Web Service**: Spins down after 15 minutes of inactivity; the first request after idle takes ~30–50 seconds to cold-start.
+  - **Neon Free PostgreSQL**: Subject to free-tier storage and compute-hour quotas.
+  - **Gemini Free Tier**: Subject to per-minute and daily rate limits; `AI_NOT_CONFIGURED` or rate-limit errors are surfaced gracefully without breaking whiteboard editing.
+- **Live External AI Testing**: Automated Vitest suites use deterministic mocked AI providers; live Gemini (`gemini-3.5-flash-lite`) integration was separately verified end-to-end against Neon PostgreSQL with a configured `AI_API_KEY`.
 
 ## AI Usage Disclosure
 

@@ -27,8 +27,10 @@ An asynchronous AI Facilitator adds sticky-note clustering, text-to-diagram gene
 - [x] All 6 modules implemented and integrated (`backend/` and `frontend/`)
 - [x] `.env.example` and `.env.production.example` present with no real secrets committed
 - [x] `.gitignore` and `.dockerignore` exclude `node_modules`, `.env`, `dist`, and `*.db`
-- [x] `README.md` and `ARCHITECTURE.md` complete and accurate
+- [x] `README.md`, `ARCHITECTURE.md`, `DEPLOYMENT_GUIDE.md`, and `ZERO_BUDGET_DEPLOYMENT_GUIDE.md` complete and accurate
 - [x] `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, and `docker-compose.yml` created
-- [x] `GET /api/health` verifies database connectivity
+- [x] `GET /api/health` verifies database connectivity (verified locally and live on Render + Vercel)
 - [x] Evaluation endpoints (`POST /api/eval/session`, `GET/POST/PATCH /api/boards/:boardId/objects`) preserved and tested
-- [x] Full test suite and production builds pass
+- [x] Production deployment configured (Render backend + Neon PostgreSQL + Vercel frontend with `/api/*` rewrite & `wss://` WebSocket URL)
+- [x] Full backend test suite (`8` files, `28` tests) and frontend/backend production builds pass
+- [ ] Manual browser check of live multi-user Yjs canvas + AI Facilitator on `https://mirro-pied.vercel.app` (pending user walkthrough in browser)

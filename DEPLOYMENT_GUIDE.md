@@ -1,6 +1,6 @@
 # MIRRO — Non-Docker Deployment Guide (Render + PostgreSQL + Vercel)
 
-This guide documents how to deploy **MIRRO** without Docker using **Render** (Backend API + WebSockets), **Render PostgreSQL** (or any managed PostgreSQL 16+ database), and **Vercel** (Frontend SPA).
+This guide documents how to deploy **MIRRO** without Docker using **Render** (Backend API + WebSockets), **Neon PostgreSQL** (or Render PostgreSQL 16+), and **Vercel** (Frontend SPA + `/api/*` proxy).
 
 ---
 
@@ -46,8 +46,8 @@ This guide documents how to deploy **MIRRO** without Docker using **Render** (Ba
      ```
      and leave `VITE_API_BASE_URL` empty (`""`). WebSockets still connect directly via `VITE_WS_BASE_URL=wss://<your-render-backend>.onrender.com`.
 
-3. **Vercel SPA Client-Side Routing (`frontend/vercel.json`)**:
-   - `frontend/vercel.json` is configured with `{ "source": "/(.*)", "destination": "/index.html" }` so deep routes (`/boards/:boardId`, `/invitations/:token`) work on page refresh.
+3. **Vercel API Proxy & SPA Client-Side Routing (`frontend/vercel.json`)**:
+   - `frontend/vercel.json` proxies `/api/(.*)` to `https://mirro-backend.onrender.com/api/$1` and rewrites all other paths `/(.*)` to `/index.html` so deep routes (`/boards/:boardId`, `/invitations/:token`) work on page refresh and `httpOnly` refresh cookies remain same-origin.
 
 4. **Single-Instance Requirement**:
    - `BoardRoomManager`, `RealtimeEventsHub`, `BackgroundPersistenceWorker`, and `AIJobManager` run in-process. Deploy the Render backend as **Instance Count: 1** until Redis pub/sub is added.
@@ -92,7 +92,7 @@ npx prisma generate
 | Variable | Example / Description | Required |
 | :--- | :--- | :---: |
 | `NODE_ENV` | `production` | Yes |
-| `DATABASE_URL` | Render PostgreSQL Internal Database URL | Yes |
+| `DATABASE_URL` | Neon PostgreSQL connection string (`postgresql://...?sslmode=require`) | Yes |
 | `JWT_ACCESS_SECRET` | Random string >= 32 characters | Yes |
 | `JWT_REFRESH_SECRET` | Different random string >= 32 characters | Yes |
 | `JWT_ACCESS_EXPIRES_IN` | `15m` | No |
@@ -109,7 +109,7 @@ npx prisma generate
 | `COMPACTION_INTERVAL_MS` | `600000` | No |
 | `AI_PROVIDER` | `gemini` or `openai` | No |
 | `AI_API_KEY` | Your Gemini or OpenAI API key | Optional* |
-| `AI_MODEL` | `gemini-2.5-flash` or `gpt-4o-mini` | No |
+| `AI_MODEL` | `gemini-3.5-flash-lite` or `gpt-4o-mini` | No |
 | `AI_TIMEOUT_MS` | `30000` | No |
 | `AI_MAX_CONCURRENT_JOBS` | `3` | No |
 
@@ -131,8 +131,8 @@ npx prisma generate
 
 | Variable | Value |
 | :--- | :--- |
-| `VITE_API_BASE_URL` | `https://<your-render-backend>.onrender.com` |
-| `VITE_WS_BASE_URL` | `wss://<your-render-backend>.onrender.com` |
+| `VITE_API_BASE_URL` | Leave unset or `""` (uses same-origin `/api/*` rewrite in `frontend/vercel.json`) |
+| `VITE_WS_BASE_URL` | `wss://mirro-backend.onrender.com` |
 
 4. Deploy the project. Once deployed, copy the Vercel production URL (e.g., `https://mirro-app.vercel.app`) and ensure `CORS_ORIGIN` and `FRONTEND_URL` on Render match it exactly.
 
